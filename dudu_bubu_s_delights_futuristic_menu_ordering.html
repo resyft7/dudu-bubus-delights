@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dudu & Bubu's Delights | Futuristic 3D Menu & Order</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Poppins', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#0d0907',
+            espresso: '#18110e',
+            cocoa: '#241914',
+            amberGlow: '#ffb703',
+            coralNeon: '#ff4d6d',
+            creamText: '#fff8f0',
+          },
+          boxShadow: {
+            'amber-glow': '0 0 25px rgba(255, 183, 3, 0.28)',
+            'coral-glow': '0 0 25px rgba(255, 77, 109, 0.32)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #0d0907;
+      color: #fff8f0;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(255, 183, 3, 0.12) 0%, transparent 38%),
+        radial-gradient(circle at 85% 25%, rgba(255, 77, 109, 0.11) 0%, transparent 42%),
+        radial-gradient(circle at 50% 85%, rgba(255, 183, 3, 0.08) 0%, transparent 45%);
+    }
+
+    .cyber-grid {
+      background-size: 36px 36px;
+      background-image: 
+        linear-gradient(to right, rgba(255, 183, 3, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 183, 3, 0.04) 1px, transparent 1px);
+    }
+
+    .card-3d-wrapper {
+      perspective: 1100px;
+    }
+
+    .card-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+      background: linear-gradient(145deg, rgba(32, 22, 18, 0.92), rgba(18, 12, 10, 0.96));
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 183, 3, 0.18);
+    }
+
+    .card-3d:hover {
+      border-color: rgba(255, 183, 3, 0.55);
+      box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.85), 0 0 24px rgba(255, 183, 3, 0.18);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(2deg); }
+    }
+    @keyframes floatReverse {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(-2deg); }
+    }
+
+    .animate-float-1 { animation: floatSlow 3.6s ease-in-out infinite; }
+    .animate-float-2 { animation: floatReverse 4.1s ease-in-out infinite; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #140e0b; }
+    ::-webkit-scrollbar-thumb { background: #4a3528; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #ffb703; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="cyber-grid min-h-screen flex flex-col selection:bg-amberGlow selection:text-obsidian">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-3">
+    <div class="bg-espresso/95 border border-amberGlow/60 text-creamText px-4 py-2.5 rounded-full shadow-amber-glow flex items-center gap-2 text-xs sm:text-sm font-medium backdrop-blur-md">
+      <span id="toast-icon">✨</span>
+      <span id="toast-msg">Added to order!</span>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-obsidian/85 backdrop-blur-xl border-b border-amberGlow/15">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-2.5 group">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amberGlow to-coralNeon p-0.5 shadow-amber-glow flex-shrink-0">
+          <div class="w-full h-full bg-espresso rounded-[14px] flex items-center justify-center text-lg">
+            🐻🐼
+          </div>
+        </div>
+        <div>
+          <h1 class="font-display font-bold text-base sm:text-lg leading-tight tracking-tight text-creamText group-hover:text-amberGlow transition">
+            Dudu & Bubu's <span class="text-amberGlow">Delights</span>
+          </h1>
+          <p class="text-[11px] text-amber-200/70 flex items-center gap-1.5">
+            <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            5:00 PM – 10:30 PM • Sangam Vihar
+          </p>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-2">
+        <button onclick="copyMenuLink()" class="p-2.5 rounded-xl bg-cocoa/80 hover:bg-cocoa border border-amberGlow/20 text-amber-200/80 hover:text-amberGlow transition text-xs flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path>
+          </svg>
+          <span class="hidden sm:inline">Share</span>
+        </button>
+
+        <button onclick="toggleCart(true)" class="relative px-3.5 py-2 rounded-xl bg-gradient-to-r from-amberGlow to-amber-500 text-obsidian font-bold text-xs sm:text-sm flex items-center gap-2 shadow-amber-glow hover:brightness-110 active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+          </svg>
+          <span>Order</span>
+          <span id="nav-cart-count" class="bg-obsidian text-amberGlow text-[11px] font-extrabold px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="top" class="relative pt-6 pb-8 sm:pt-10 sm:pb-12 px-4">
+    <div class="max-w-6xl mx-auto">
+      <div class="relative rounded-3xl bg-gradient-to-br from-espresso via-[#1e1410] to-obsidian border border-amberGlow/25 p-6 sm:p-10 overflow-hidden shadow-2xl">
+        <div class="absolute -top-16 -right-16 w-56 h-56 rounded-full bg-amberGlow/20 blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-20 -left-16 w-60 h-60 rounded-full bg-coralNeon/20 blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 text-center lg:text-left space-y-4">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amberGlow/15 border border-amberGlow/35 text-amberGlow text-xs font-semibold tracking-wide">
+              <span>⚡ 3D INTERACTIVE STREET MENU</span>
+              <span class="text-coralNeon">•</span>
+              <span>STARTS AT ₹10</span>
+            </div>
+
+            <h2 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.12]">
+              Fresh, Yummy & <br class="hidden sm:inline" />
+              <span class="bg-gradient-to-r from-amberGlow via-amber-300 to-coralNeon bg-clip-text text-transparent">
+                Super Crunchy Food
+              </span>
+            </h2>
+
+            <p class="text-sm sm:text-base text-amber-100/75 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+              Cute vibe, crunchy bites! Tap any dish below to pick <strong class="text-amberGlow">Half / Full</strong>, build your combo, and send your order straight to our kitchen on WhatsApp.
+            </p>
+
+            <div class="flex flex-wrap justify-center lg:justify-start gap-2 pt-1 text-xs">
+              <span class="px-3 py-1.5 rounded-xl bg-cocoa/90 border border-amberGlow/20 text-amber-100/90 flex items-center gap-1.5">
+                🛍️ Fast Takeaway
+              </span>
+              <span class="px-3 py-1.5 rounded-xl bg-cocoa/90 border border-amberGlow/20 text-amber-100/90 flex items-center gap-1.5">
+                🛵 Local Delivery
+              </span>
+              <span class="px-3 py-1.5 rounded-xl bg-cocoa/90 border border-amberGlow/20 text-amber-100/90 flex items-center gap-1.5">
+                💳 UPI / Cash
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
+              <a href="#menu-section" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-amberGlow to-amber-500 text-obsidian font-bold text-sm shadow-amber-glow hover:scale-[1.02] active:scale-95 transition">
+                Explore 3D Menu ↓
+              </a>
+              <a href="https://www.instagram.com/dudububusdelights/" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-2xl bg-cocoa hover:bg-[#2f211b] border border-coralNeon/40 text-creamText font-semibold text-sm flex items-center gap-2 transition">
+                <span class="text-coralNeon">📸</span> @dudububusdelights
+              </a>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 flex justify-center">
+            <div id="hero-3d-badge" class="card-3d relative w-full max-w-sm rounded-3xl p-5 border border-amberGlow/35 shadow-amber-glow text-center">
+              <div class="flex items-center justify-center gap-4 mb-3">
+                <div class="animate-float-1 bg-cocoa/90 border border-amberGlow/30 rounded-2xl p-2.5 shadow-lg">
+                  <svg class="w-16 h-16" viewBox="0 0 100 100" fill="none">
+                    <circle cx="26" cy="28" r="13" fill="#9c6644" stroke="#3d2314" stroke-width="3"/>
+                    <circle cx="74" cy="28" r="13" fill="#9c6644" stroke="#3d2314" stroke-width="3"/>
+                    <ellipse cx="50" cy="56" rx="34" ry="30" fill="#b07d56" stroke="#3d2314" stroke-width="3"/>
+                    <circle cx="38" cy="52" r="4" fill="#2b170c"/>
+                    <circle cx="62" cy="52" r="4" fill="#2b170c"/>
+                    <circle cx="28" cy="60" r="6" fill="#ff8fa3" opacity="0.75"/>
+                    <circle cx="72" cy="60" r="6" fill="#ff8fa3" opacity="0.75"/>
+                    <ellipse cx="50" cy="61" rx="8" ry="6" fill="#ede0d4"/>
+                    <path d="M46 61 Q50 66 54 61" stroke="#2b170c" stroke-width="2.5" stroke-linecap="round"/>
+                  </svg>
+                  <span class="block text-[10px] font-bold text-amberGlow mt-1">DUDU 🥟</span>
+                </div>
+
+                <div class="text-3xl sm:text-4xl animate-pulse select-none">🥟🔥</div>
+
+                <div class="animate-float-2 bg-cocoa/90 border border-coralNeon/30 rounded-2xl p-2.5 shadow-lg">
+                  <svg class="w-16 h-16" viewBox="0 0 100 100" fill="none">
+                    <circle cx="26" cy="28" r="13" fill="#2b1d19" stroke="#1a110e" stroke-width="3"/>
+                    <circle cx="74" cy="28" r="13" fill="#2b1d19" stroke="#1a110e" stroke-width="3"/>
+                    <ellipse cx="50" cy="56" rx="34" ry="30" fill="#fff8f0" stroke="#2b1d19" stroke-width="3"/>
+                    <ellipse cx="37" cy="52" rx="7" ry="6" fill="#2b1d19"/>
+                    <ellipse cx="63" cy="52" rx="7" ry="6" fill="#2b1d19"/>
+                    <circle cx="38" cy="51" r="2.2" fill="#ffffff"/>
+                    <circle cx="62" cy="51" r="2.2" fill="#ffffff"/>
+                    <circle cx="27" cy="61" r="6" fill="#ff758f" opacity="0.8"/>
+                    <circle cx="73" cy="61" r="6" fill="#ff758f" opacity="0.8"/>
+                    <path d="M46 61 Q50 66 54 61" stroke="#2b1d19" stroke-width="2.5" stroke-linecap="round"/>
+                  </svg>
+                  <span class="block text-[10px] font-bold text-coralNeon mt-1">BUBU 🍢</span>
+                </div>
+              </div>
+
+              <div class="bg-obsidian/75 rounded-2xl p-3 border border-amberGlow/15">
+                <p class="text-xs font-semibold text-amberGlow">📍 Munna Chauk, G-2, Sangam Vihar</p>
+                <p class="text-[11px] text-amber-100/65 mt-0.5">Hot Steamed, Kurkure Momos & Spicy Tibetan Laphing</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sticky Category Filter & Search Bar -->
+  <section id="menu-section" class="sticky top-[65px] z-30 bg-obsidian/90 backdrop-blur-xl border-y border-amberGlow/15 py-3 px-4">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <div id="category-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
+        <button data-cat="All" class="cat-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-amberGlow text-obsidian shadow-amber-glow transition">
+          ✨ All Items (11)
+        </button>
+        <button data-cat="Dudu's Momos" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-cocoa/90 text-amber-100/80 border border-amberGlow/20 hover:border-amberGlow/50 transition">
+          🥟 Dudu's Momos
+        </button>
+        <button data-cat="Bubu's Snacks" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-cocoa/90 text-amber-100/80 border border-amberGlow/20 hover:border-amberGlow/50 transition">
+          🍢 Bubu's Snacks
+        </button>
+        <button data-cat="Tibetan Laphing" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-cocoa/90 text-amber-100/80 border border-amberGlow/20 hover:border-amberGlow/50 transition">
+          🍜 Tibetan Laphing
+        </button>
+      </div>
+
+      <div class="relative w-full sm:w-64">
+        <input
+          id="menu-search"
+          type="text"
+          placeholder="Search momos, laphing, corn dog..."
+          class="w-full pl-9 pr-3 py-2 rounded-xl bg-cocoa/90 border border-amberGlow/20 text-xs sm:text-sm text-creamText placeholder-amber-200/45 focus:outline-none focus:border-amberGlow transition"
+        />
+        <svg class="w-4 h-4 text-amberGlow/70 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main 3D Menu Grid -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8">
+    <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+    <div id="empty-state" class="hidden text-center py-16">
+      <div class="text-5xl mb-3">🐼🔍</div>
+      <h3 class="font-display text-xl font-bold text-amberGlow">Koi item nahi mila!</h3>
+      <p class="text-sm text-amber-100/70 mt-1">Kuch aur search karein ya "All Items" par click karein.</p>
+      <button onclick="resetFilters()" class="mt-4 px-5 py-2.5 rounded-xl bg-amberGlow text-obsidian font-bold text-xs">
+        Show Full Menu
+      </button>
+    </div>
+  </main>
+
+  <!-- Services, Location & Social Footer Section -->
+  <section class="max-w-6xl w-full mx-auto px-4 pb-28 sm:pb-14">
+    <div class="rounded-3xl bg-espresso/90 border border-amberGlow/20 p-6 sm:p-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="space-y-2.5">
+        <span class="text-xs font-bold uppercase tracking-wider text-amberGlow">Our Services</span>
+        <h3 class="font-display text-lg font-bold">Hot & Fresh Every Evening</h3>
+        <ul class="text-xs sm:text-sm text-amber-100/80 space-y-2 pt-1">
+          <li class="flex items-center gap-2"><span class="text-amberGlow">✔</span> Quick Counter Takeaway</li>
+          <li class="flex items-center gap-2"><span class="text-amberGlow">✔</span> Local Sangam Vihar Delivery</li>
+          <li class="flex items-center gap-2"><span class="text-amberGlow">✔</span> Steamed, Fried & Kurkure Styles</li>
+          <li class="flex items-center gap-2"><span class="text-amberGlow">✔</span> UPI (GPay/PhonePe/Paytm) & Cash</li>
+        </ul>
+      </div>
+
+      <div class="space-y-2.5">
+        <span class="text-xs font-bold uppercase tracking-wider text-coralNeon">Visit Us</span>
+        <h3 class="font-display text-lg font-bold">Munna Chauk, Sangam Vihar</h3>
+        <p class="text-xs sm:text-sm text-amber-100/80 leading-relaxed">
+          Munna Chauk, G-2, Sangam Vihar, New Delhi, Delhi 110080
+        </p>
+        <p class="text-xs font-semibold text-emerald-400">
+          ⏰ Open Daily: 5:00 PM – 10:30 PM
+        </p>
+        <div class="pt-1">
+          <a href="https://www.google.com/maps/search/?api=1&query=Dudu+%26+Bubu's+Delights+Munna+Chauk+Sangam+Vihar+New+Delhi" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold text-amberGlow hover:underline">
+            📍 Open in Google Maps →
+          </a>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <span class="text-xs font-bold uppercase tracking-wider text-amberGlow">Connect & Order</span>
+        <h3 class="font-display text-lg font-bold">Follow Dudu & Bubu</h3>
+        <p class="text-xs text-amber-100/75">
+          New combos, crunchy reels aur daily updates ke liye Instagram par follow karein.
+        </p>
+        <div class="flex flex-wrap gap-2.5 pt-1">
+          <a href="https://www.instagram.com/dudububusdelights/" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-coralNeon to-pink-600 text-white font-bold text-xs shadow-coral-glow hover:brightness-110 transition">
+            Instagram @dudububusdelights
+          </a>
+          <button onclick="copyMenuLink()" class="px-4 py-2.5 rounded-xl bg-cocoa border border-amberGlow/30 text-amberGlow font-bold text-xs hover:bg-[#2d201a] transition">
+            Copy Menu Link
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <p id="footer-trademark" onclick="handleSecretTap()" class="text-center text-[11px] text-amber-200/45 mt-6 select-none cursor-default">
+      © 2026 Dudu & Bubu's Delights • Munna Chauk, Sangam Vihar, New Delhi
+    </p>
+  </section>
+
+  <!-- Mobile Bottom Sticky Cart Bar -->
+  <div id="bottom-cart-bar" class="fixed bottom-4 left-4 right-4 z-40 sm:hidden transition-all duration-300 translate-y-28 opacity-0 pointer-events-none">
+    <button onclick="toggleCart(true)" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amberGlow via-amber-400 to-coralNeon text-obsidian font-extrabold text-sm shadow-2xl flex items-center justify-between">
+      <span id="mobile-bar-summary">1 Item • ₹60</span>
+      <span class="flex items-center gap-1 bg-obsidian text-amberGlow px-3 py-1 rounded-xl text-xs">
+        View Cart & Order →
+      </span>
+    </button>
+  </div>
+
+  <!-- Slide-Over WhatsApp Order Cart Drawer -->
+  <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
+    <div onclick="toggleCart(false)" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-espresso border-l border-amberGlow/25 flex flex-col shadow-2xl">
+      <div class="p-4 sm:p-5 border-b border-amberGlow/15 flex items-center justify-between bg-obsidian/60">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">🥟</span>
+          <div>
+            <h3 class="font-display font-bold text-lg text-creamText">Your Crunchy Order</h3>
+            <p class="text-[11px] text-amber-200/65">Direct WhatsApp Checkout • No Extra Fees</p>
+          </div>
+        </div>
+        <button onclick="toggleCart(false)" class="p-2 rounded-xl bg-cocoa hover:bg-coralNeon/20 text-amber-100 hover:text-coralNeon transition">
+          ✕
+        </button>
+      </div>
+
+      <div id="cart-items-container" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3"></div>
+
+      <div id="cart-checkout-footer" class="p-4 sm:p-5 border-t border-amberGlow/20 bg-obsidian/80 space-y-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] text-amber-200/75 mb-1">Your Name *</label>
+            <input id="cust-name" type="text" placeholder="e.g. Rahul" class="w-full px-3 py-2 rounded-xl bg-cocoa border border-amberGlow/20 text-xs text-creamText focus:outline-none focus:border-amberGlow" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-amber-200/75 mb-1">Order Type</label>
+            <select id="order-type" class="w-full px-3 py-2 rounded-xl bg-cocoa border border-amberGlow/20 text-xs text-creamText focus:outline-none focus:border-amberGlow">
+              <option value="Takeaway (Counter Pickup)">🛍️ Takeaway</option>
+              <option value="Local Delivery (Sangam Vihar)">🛵 Local Delivery</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] text-amber-200/75 mb-1">Address / Cooking Note (Optional)</label>
+          <input id="order-note" type="text" placeholder="Extra spicy red chutney, Gali no., etc." class="w-full px-3 py-2 rounded-xl bg-cocoa border border-amberGlow/20 text-xs text-creamText focus:outline-none focus:border-amberGlow" />
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <span class="text-sm text-amber-100/80 font-medium">Grand Total</span>
+          <span id="cart-total-price" class="font-display text-2xl font-extrabold text-amberGlow">₹0</span>
+        </div>
+
+        <button onclick="sendWhatsAppOrder()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-600 hover:brightness-110 active:scale-[0.99] text-white font-bold text-sm shadow-lg flex items-center justify-center gap-2 transition">
+          <span>💬 Send Order on WhatsApp</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Owner Setup Modal -->
+  <div id="owner-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="closeOwnerSettings()" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+    <div class="relative w-full max-w-sm rounded-3xl bg-espresso border border-amberGlow/35 p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-bold text-lg text-amberGlow">⚙️ Owner Setup</h3>
+        <button onclick="closeOwnerSettings()" class="text-amber-200/70 hover:text-white">✕</button>
+      </div>
+      <p class="text-xs text-amber-100/75 leading-relaxed">
+        Apna 10-digit WhatsApp number daalein (country code <strong>91</strong> ke saath, jaise <code class="text-amberGlow">919876543210</code>).
+      </p>
+      <div>
+        <input id="owner-wa-input" type="tel" placeholder="9198XXXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl bg-cocoa border border-amberGlow/30 text-sm text-creamText focus:outline-none focus:border-amberGlow" />
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button onclick="saveOwnerWhatsApp()" class="flex-1 py-2.5 rounded-xl bg-amberGlow text-obsidian font-bold text-xs hover:brightness-110 transition">
+          Save
+        </button>
+        <button onclick="closeOwnerSettings()" class="px-4 py-2.5 rounded-xl bg-cocoa text-amber-100 text-xs font-semibold">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. MENU DATA (Exact Filenames from images/)
+    // ==========================================
+    const MENU_ITEMS = [
+      {
+        id: 'veg-momo',
+        name: 'Veg Momo',
+        category: "Dudu's Momos",
+        badge: 'Bestseller',
+        desc: 'Soft juicy veggie-stuffed momos served piping hot with spicy red chutney & creamy mayo.',
+        variants: [
+          { label: 'Half', price: 30 },
+          { label: 'Full', price: 60 }
+        ],
+        hasStyleOption: true,
+        img: 'images/Veg Momo.png',
+        emoji: '🥟'
+      },
+      {
+        id: 'chicken-momo',
+        name: 'Chicken Momo',
+        category: "Dudu's Momos",
+        badge: "Dudu's Fav",
+        desc: 'Tender minced chicken momos bursting with flavour, served with fiery garlic-chilli dip.',
+        variants: [
+          { label: 'Half', price: 40 },
+          { label: 'Full', price: 70 }
+        ],
+        hasStyleOption: true,
+        img: 'images/chicken momo.png',
+        emoji: '🍗'
+      },
+      {
+        id: 'cheesy-corn-momo',
+        name: 'Cheesy Corn Momo',
+        category: "Dudu's Momos",
+        badge: 'Cheesy Melt',
+        desc: 'Gooey melted cheese & sweet golden corn folded inside soft momo wrappers.',
+        variants: [
+          { label: 'Half', price: 40 },
+          { label: 'Full', price: 70 }
+        ],
+        hasStyleOption: true,
+        img: 'images/cheesy corn momo.png',
+        emoji: '🧀'
+      },
+      {
+        id: 'kurkure-momo',
+        name: 'Kurkure Momo',
+        category: "Dudu's Momos",
+        badge: 'Super Crunch',
+        desc: 'Crispy crunchy-coated fried momos tossed in special chatpata masala.',
+        variants: [
+          { label: 'Half', price: 60 },
+          { label: 'Full', price: 120 }
+        ],
+        hasStyleOption: false,
+        img: 'images/kurkure momo.png',
+        emoji: '🔥'
+      },
+      {
+        id: 'spring-roll',
+        name: 'Spring Roll',
+        category: "Bubu's Snacks",
+        badge: '₹10 Pocket Bite',
+        desc: 'Golden crispy veggie spring roll served hot with sweet & spicy dipping sauce.',
+        variants: [
+          { label: 'Per Pc', price: 10 }
+        ],
+        hasStyleOption: false,
+        img: 'images/spring roll.png',
+        emoji: '🥢'
+      },
+      {
+        id: 'kurkure-spring-roll',
+        name: 'Kurkure Spring Roll',
+        category: "Bubu's Snacks",
+        badge: 'Mega Crunch',
+        desc: 'Double-crunch Kurkure-crusted spring roll fried to golden perfection.',
+        variants: [
+          { label: 'Per Pc', price: 20 }
+        ],
+        hasStyleOption: false,
+        img: 'images/Kurure Spring roll.png',
+        emoji: '💥'
+      },
+      {
+        id: 'spiral-potato',
+        name: 'Spiral Potato',
+        category: "Bubu's Snacks",
+        badge: "Bubu's Pick",
+        desc: 'Crispy tornado spiral potato on a stick, dusted with tangy peri-peri & chaat masala.',
+        variants: [
+          { label: 'Regular', price: 30 }
+        ],
+        hasStyleOption: false,
+        img: 'images/spiral potato.png',
+        emoji: '🥔'
+      },
+      {
+        id: 'cheesy-corn-dog',
+        name: 'Cheesy Corn Dog',
+        category: "Bubu's Snacks",
+        badge: 'Cheese Pull',
+        desc: 'Crispy golden Korean-style corn dog stuffed with stretchy melted mozzarella cheese.',
+        variants: [
+          { label: 'Regular', price: 110 }
+        ],
+        hasStyleOption: false,
+        img: 'images/Cheesy corn dog.png',
+        emoji: '🌭'
+      },
+      {
+        id: 'soya-laphing',
+        name: 'Soya Laphing',
+        category: 'Tibetan Laphing',
+        badge: 'Authentic',
+        desc: 'Chilled spicy & tangy Tibetan laphing rolls stuffed with seasoned soya chunks & chilli oil.',
+        variants: [
+          { label: 'Plate', price: 60 }
+        ],
+        hasStyleOption: false,
+        img: 'images/Soya laphing.png',
+        emoji: '🌶️'
+      },
+      {
+        id: 'wai-wai-laphing',
+        name: 'Wai Wai Laphing',
+        category: 'Tibetan Laphing',
+        badge: 'Crunchy Noodles',
+        desc: 'Fiery Tibetan laphing loaded with crunchy Wai Wai noodles, garlic water & chilli paste.',
+        variants: [
+          { label: 'Plate', price: 60 }
+        ],
+        hasStyleOption: false,
+        img: 'images/wai wai laphing.png',
+        emoji: '🍜'
+      },
+      {
+        id: 'soya-wai-wai-laphing',
+        name: 'Soya Wai Wai Laphing',
+        category: 'Tibetan Laphing',
+        badge: 'Loaded Special',
+        desc: 'Best of both worlds—spicy laphing packed with juicy soya and crunchy Wai Wai.',
+        variants: [
+          { label: 'Plate', price: 70 }
+        ],
+        hasStyleOption: false,
+        img: 'images/soya wai wai laphing.png',
+        emoji: '🔥'
+      }
+    ];
+
+    // ==========================================
+    // 2. APPLICATION STATE & RENDER LOGIC
+    // ==========================================
+    let activeCategory = 'All';
+    let searchQuery = '';
+    const itemSelections = {};
+    MENU_ITEMS.forEach(item => {
+      itemSelections[item.id] = {
+        variantIdx: 0,
+        style: item.hasStyleOption ? 'Steamed' : ''
+      };
+    });
+
+    let cart = [];
+
+    function renderMenu() {
+      const grid = document.getElementById('menu-grid');
+      const emptyState = document.getElementById('empty-state');
+
+      const filtered = MENU_ITEMS.filter(item => {
+        const matchesCat = activeCategory === 'All' || item.category === activeCategory;
+        const q = searchQuery.trim().toLowerCase();
+        const matchesSearch =
+          !q ||
+          item.name.toLowerCase().includes(q) ||
+          item.category.toLowerCase().includes(q) ||
+          item.desc.toLowerCase().includes(q);
+        return matchesCat && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(item => {
+        const sel = itemSelections[item.id];
+        const currentVariant = item.variants[sel.variantIdx];
+        const cartKey = buildCartKey(item.id, currentVariant.label, sel.style);
+        const existingInCart = cart.find(c => c.key === cartKey);
+        const qtyInCart = existingInCart ? existingInCart.qty : 0;
+
+        const variantControls = item.variants.length > 1
+          ? `<div class="grid grid-cols-2 gap-1.5 bg-obsidian/80 p-1 rounded-xl border border-amberGlow/15">
+              ${item.variants.map((v, idx) => `
+                <button
+                  onclick="selectVariant('${item.id}', ${idx})"
+                  class="py-1.5 px-2 rounded-lg text-xs font-bold transition ${
+                    sel.variantIdx === idx
+                      ? 'bg-amberGlow text-obsidian shadow'
+                      : 'text-amber-100/70 hover:text-white'
+                  }">
+                  ${v.label}: ₹${v.price}
+                </button>
+              `).join('')}
+            </div>`
+          : `<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-obsidian/80 border border-amberGlow/15 text-xs font-semibold text-amber-200/85">
+              <span>${currentVariant.label}</span>
+              <span class="text-amberGlow font-bold">• ₹${currentVariant.price}</span>
+            </div>`;
+
+        const styleControls = item.hasStyleOption
+          ? `<div class="flex items-center gap-1.5 mt-2">
+              ${['Steamed', 'Fried'].map(st => `
+                <button
+                  onclick="selectStyle('${item.id}', '${st}')"
+                  class="flex-1 py-1 rounded-lg text-[11px] font-semibold border transition ${
+                    sel.style === st
+                      ? 'bg-coralNeon/20 border-coralNeon text-coralNeon'
+                      : 'bg-cocoa/50 border-amberGlow/10 text-amber-100/60 hover:text-amber-100'
+                  }">
+                  ${st === 'Steamed' ? '♨️ Steamed' : '🍳 Fried'}
+                </button>
+              `).join('')}
+            </div>`
+          : '';
+
+        const actionBtn = qtyInCart > 0
+          ? `<div class="flex items-center bg-amberGlow text-obsidian rounded-xl font-extrabold text-sm shadow-amber-glow overflow-hidden">
+              <button onclick="updateCartQty('${cartKey}', -1)" class="px-3 py-2 hover:bg-amber-400 active:scale-90 transition">−</button>
+              <span class="px-2.5 text-xs sm:text-sm">${qtyInCart}</span>
+              <button onclick="updateCartQty('${cartKey}', 1)" class="px-3 py-2 hover:bg-amber-400 active:scale-90 transition">+</button>
+            </div>`
+          : `<button onclick="addToCart('${item.id}')" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amberGlow to-amber-500 hover:brightness-110 active:scale-95 text-obsidian font-extrabold text-xs sm:text-sm shadow-amber-glow transition flex items-center gap-1">
+              <span>+ Add</span>
+            </button>`;
+
+        return `
+          <div class="card-3d-wrapper">
+            <article class="card-3d rounded-3xl overflow-hidden flex flex-col h-full group" onmousemove="handleCardTilt(event, this)" onmouseleave="resetCardTilt(this)">
+              <div class="relative h-48 sm:h-52 overflow-hidden bg-cocoa">
+                <img
+                  src="${item.img}"
+                  alt="${item.name}"
+                  loading="lazy"
+                  onerror="this.onerror=null; this.src='https://placehold.co/600x450/241914/ffb703?text=${encodeURIComponent(item.emoji + ' ' + item.name)}';"
+                  class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-espresso via-transparent to-black/30"></div>
+
+                <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-1 rounded-full bg-obsidian/80 backdrop-blur-md border border-amberGlow/30 text-[10px] font-bold text-amberGlow">
+                    ${item.category}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-full bg-coralNeon/90 text-white text-[10px] font-bold shadow">
+                    ${item.badge}
+                  </span>
+                </div>
+
+                <div class="absolute bottom-2.5 right-3 px-3 py-1 rounded-xl bg-obsidian/90 border border-amberGlow/40 backdrop-blur-md">
+                  <span class="font-display font-extrabold text-base text-amberGlow">₹${currentVariant.price}</span>
+                </div>
+              </div>
+
+              <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
+                <div>
+                  <h3 class="font-display font-bold text-lg text-creamText group-hover:text-amberGlow transition">
+                    ${item.name}
+                  </h3>
+                  <p class="text-xs text-amber-100/70 mt-1 line-clamp-2 leading-relaxed">
+                    ${item.desc}
+                  </p>
+                </div>
+
+                <div class="space-y-3 pt-1">
+                  ${variantControls}
+                  ${styleControls}
+
+                  <div class="flex items-center justify-between pt-2 border-t border-amberGlow/10">
+                    <div class="text-xs">
+                      <span class="text-amber-200/60 block text-[10px]">Selected</span>
+                      <span class="font-bold text-creamText">
+                        ${currentVariant.label}${sel.style ? ` • ${sel.style}` : ''}
+                      </span>
+                    </div>
+                    ${actionBtn}
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleCardTilt(e, card) {
+      if (window.innerWidth < 768) return;
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const rotateX = ((y - rect.height / 2) / (rect.height / 2)) * -6;
+      const rotateY = ((x - rect.width / 2) / (rect.width / 2)) * 6;
+      card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
+    }
+
+    function resetCardTilt(card) {
+      card.style.transform = 'rotateX(0deg) rotateY(0deg) translateY(0px)';
+    }
+
+    function buildCartKey(id, variantLabel, style) {
+      return `${id}__${variantLabel}__${style || 'std'}`;
+    }
+
+    function selectVariant(itemId, idx) {
+      itemSelections[itemId].variantIdx = idx;
+      renderMenu();
+    }
+
+    function selectStyle(itemId, style) {
+      itemSelections[itemId].style = style;
+      renderMenu();
+    }
+
+    function addToCart(itemId) {
+      const item = MENU_ITEMS.find(i => i.id === itemId);
+      const sel = itemSelections[itemId];
+      const variant = item.variants[sel.variantIdx];
+      const key = buildCartKey(item.id, variant.label, sel.style);
+
+      const existing = cart.find(c => c.key === key);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({
+          key,
+          id: item.id,
+          name: item.name,
+          variantLabel: variant.label,
+          style: sel.style,
+          price: variant.price,
+          qty: 1
+        });
+      }
+
+      showToast(`Added ${item.name} (${variant.label})!`, '🥟');
+      syncCartUI();
+      renderMenu();
+    }
+
+    function updateCartQty(key, delta) {
+      const idx = cart.findIndex(c => c.key === key);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) {
+        cart.splice(idx, 1);
+      }
+      syncCartUI();
+      renderMenu();
+    }
+
+    function syncCartUI() {
+      const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+      const totalAmount = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+      document.getElementById('nav-cart-count').textContent = totalItems;
+
+      const bottomBar = document.getElementById('bottom-cart-bar');
+      if (totalItems > 0) {
+        bottomBar.classList.remove('translate-y-28', 'opacity-0', 'pointer-events-none');
+        document.getElementById('mobile-bar-summary').textContent = `${totalItems} Item${totalItems > 1 ? 's' : ''} • ₹${totalAmount}`;
+      } else {
+        bottomBar.classList.add('translate-y-28', 'opacity-0', 'pointer-events-none');
+      }
+
+      const container = document.getElementById('cart-items-container');
+      const footer = document.getElementById('cart-checkout-footer');
+      document.getElementById('cart-total-price').textContent = `₹${totalAmount}`;
+
+      if (cart.length === 0) {
+        footer.classList.add('hidden');
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-12">
+            <div class="text-5xl mb-3">🐼🥟</div>
+            <h4 class="font-display font-bold text-lg text-amberGlow">Your plate is empty!</h4>
+            <p class="text-xs text-amber-100/65 max-w-xs mt-1">
+              Menu se apne favourite Momos, Laphing ya Crunchy Snacks add karein.
+            </p>
+            <button onclick="toggleCart(false)" class="mt-5 px-5 py-2.5 rounded-xl bg-amberGlow text-obsidian font-bold text-xs">
+              Browse Menu
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      footer.classList.remove('hidden');
+      container.innerHTML = cart.map(item => `
+        <div class="p-3.5 rounded-2xl bg-cocoa/80 border border-amberGlow/15 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h4 class="font-bold text-sm text-creamText truncate">${item.name}</h4>
+            <p class="text-[11px] text-amber-200/70">
+              ${item.variantLabel}${item.style ? ` • ${item.style}` : ''} • ₹${item.price} each
+            </p>
+          </div>
+          <div class="flex items-center gap-2.5 flex-shrink-0">
+            <div class="flex items-center bg-obsidian border border-amberGlow/25 rounded-xl text-xs font-bold">
+              <button onclick="updateCartQty('${item.key}', -1)" class="px-2.5 py-1.5 text-amberGlow hover:bg-cocoa rounded-l-xl">−</button>
+              <span class="px-2 text-creamText">${item.qty}</span>
+              <button onclick="updateCartQty('${item.key}', 1)" class="px-2.5 py-1.5 text-amberGlow hover:bg-cocoa rounded-r-xl">+</button>
+            </div>
+            <span class="font-display font-bold text-sm text-amberGlow w-12 text-right">
+              ₹${item.price * item.qty}
+            </span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleCart(open) {
+      const drawer = document.getElementById('cart-drawer');
+      if (open) {
+        drawer.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      } else {
+        drawer.classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+    }
+
+    function sendWhatsAppOrder() {
+      if (cart.length === 0) return;
+
+      const custName = document.getElementById('cust-name').value.trim();
+      if (!custName) {
+        showToast('Please enter your name first!', '✍️');
+        document.getElementById('cust-name').focus();
+        return;
+      }
+
+      const orderType = document.getElementById('order-type').value;
+      const note = document.getElementById('order-note').value.trim();
+      const totalAmount = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+      const itemLines = cart.map((item, i) => {
+        const meta = `${item.variantLabel}${item.style ? `, ${item.style}` : ''}`;
+        return `${i + 1}. *${item.name}* (${meta}) x ${item.qty} = ₹${item.price * item.qty}`;
+      }).join('\n');
+
+      const message =
+`🐼🐻 *NEW ORDER - DUDU & BUBU'S DELIGHTS*
+--------------------------------
+👤 *Customer:* ${custName}
+📦 *Type:* ${orderType}
+${note ? `📝 *Note:* ${note}\n` : ''}--------------------------------
+*ORDER ITEMS:*
+${itemLines}
+--------------------------------
+💰 *Total Bill: ₹${totalAmount}*
+📍 Munna Chauk, Sangam Vihar`;
+
+      const encodedMsg = encodeURIComponent(message);
+      const activeNumber = getActiveWhatsAppNumber();
+      const waBase = activeNumber
+        ? `https://wa.me/${activeNumber}?text=${encodedMsg}`
+        : `https://wa.me/?text=${encodedMsg}`;
+
+      window.open(waBase, '_blank', 'noopener,noreferrer');
+    }
+
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cat-btn').forEach(b => {
+          b.classList.remove('active', 'bg-amberGlow', 'text-obsidian', 'font-bold', 'shadow-amber-glow');
+          b.classList.add('bg-cocoa/90', 'text-amber-100/80', 'font-semibold', 'border', 'border-amberGlow/20');
+        });
+        btn.classList.add('active', 'bg-amberGlow', 'text-obsidian', 'font-bold', 'shadow-amber-glow');
+        btn.classList.remove('bg-cocoa/90', 'text-amber-100/80', 'font-semibold', 'border', 'border-amberGlow/20');
+
+        activeCategory = btn.dataset.cat;
+        renderMenu();
+      });
+    });
+
+    document.getElementById('menu-search').addEventListener('input', e => {
+      searchQuery = e.target.value;
+      renderMenu();
+    });
+
+    function resetFilters() {
+      activeCategory = 'All';
+      searchQuery = '';
+      document.getElementById('menu-search').value = '';
+      document.querySelector('.cat-btn[data-cat="All"]').click();
+    }
+
+    function copyMenuLink() {
+      const url = window.location.href;
+      const tempInput = document.createElement('input');
+      tempInput.value = url;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast('Menu link copied!', '🔗');
+    }
+
+    let toastTimer;
+    function showToast(msg, icon = '✨') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      toast.classList.remove('opacity-0', '-translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-3');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    // =========================================================================
+    // © 2026 DUDU & BUBU'S DELIGHTS — SHOP WHATSAPP CONFIG (YAHAN NUMBER DAALEIN)
+    // =========================================================================
+    const SHOP_WHATSAPP_NUMBER = "8887543420"; // <-- Apna 12-digit number (91 + 10 digits) yahan likhein
+
+    function getActiveWhatsAppNumber() {
+      const saved = localStorage.getItem('dudu_bubu_wa');
+      return saved || SHOP_WHATSAPP_NUMBER;
+    }
+
+    let secretTapCount = 0;
+    let secretTapTimer;
+    function handleSecretTap() {
+      secretTapCount++;
+      clearTimeout(secretTapTimer);
+      secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 1500);
+      if (secretTapCount >= 5) {
+        secretTapCount = 0;
+        document.getElementById('owner-wa-input').value = getActiveWhatsAppNumber();
+        document.getElementById('owner-modal').classList.remove('hidden');
+      }
+    }
+
+    function closeOwnerSettings() {
+      document.getElementById('owner-modal').classList.add('hidden');
+    }
+
+    function saveOwnerWhatsApp() {
+      const raw = document.getElementById('owner-wa-input').value.replace(/\D/g, '');
+      if (raw.length < 10) {
+        showToast('Valid 10-digit number daalein', '⚠️');
+        return;
+      }
+      const formatted = raw.length === 10 ? `91${raw}` : raw;
+      localStorage.setItem('dudu_bubu_wa', formatted);
+      closeOwnerSettings();
+      showToast('WhatsApp number updated!', '✅');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderMenu();
+      syncCartUI();
+    });
+  </script>
+</body>
+</html>
