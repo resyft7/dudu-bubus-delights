@@ -248,9 +248,6 @@
         <button data-cat="All" class="cat-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-amberGlow text-obsidian shadow-amber-glow transition">
           ✨ All Items (<span id="all-count">0</span>)
         </button>
-        <button data-cat="Combo Packs" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-cocoa/90 text-amber-100/80 border border-amberGlow/20 hover:border-amberGlow/50 transition">
-          🎁 Combo Packs
-        </button>
         <button data-cat="Dudu's Momos" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-cocoa/90 text-amber-100/80 border border-amberGlow/20 hover:border-amberGlow/50 transition">
           🥟 Dudu's Momos
         </button>
@@ -259,6 +256,9 @@
         </button>
         <button data-cat="Tibetan Laphing" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-cocoa/90 text-amber-100/80 border border-amberGlow/20 hover:border-amberGlow/50 transition">
           🍜 Tibetan Laphing
+        </button>
+        <button data-cat="Combo Packs" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-cocoa/90 text-amber-100/80 border border-amberGlow/20 hover:border-amberGlow/50 transition">
+          🎁 Combo Packs
         </button>
       </div>
 
@@ -419,7 +419,7 @@
 
         <div id="cart-checkout-footer" class="p-4 sm:p-5 pt-1 space-y-3 bg-obsidian/60 border-t border-amberGlow/20">
           <p class="text-[11px] text-amber-200/70 leading-relaxed pt-3">
-            Delivery by Porter. Delivery fare is added after you share your live location.
+            Delivery by Porter. Delivery fare location share karne ya pincode daalne ke baad add hota hai.
           </p>
 
           <div class="grid grid-cols-2 gap-2.5">
@@ -439,10 +439,26 @@
           </div>
 
           <div>
-            <label class="block text-[11px] text-amber-200/75 mb-1">Live Location Pin *</label>
+            <label class="block text-[11px] text-amber-200/75 mb-1">Delivery Location *</label>
             <button onclick="getLocation()" class="w-full py-2.5 rounded-xl bg-cocoa border border-amberGlow/40 text-amberGlow font-bold text-xs hover:bg-[#2d201a] transition">
-              📍 Share My Live Location
+              📍 Share My Live Location (fastest)
             </button>
+            <button onclick="toggleManualLoc()" class="mt-2 w-full text-[11px] text-amberGlow underline">
+              Location kaam nahi kar rahi? Pincode se daalein
+            </button>
+            <!-- Fallback: GPS na chale to pincode se location -->
+            <div id="manual-loc" class="hidden mt-2 space-y-2 rounded-xl bg-cocoa/60 border border-amberGlow/15 p-3">
+              <div>
+                <label class="block text-[11px] text-amber-200/75 mb-1">Pincode *</label>
+                <input id="loc-pin" type="tel" inputmode="numeric" maxlength="6" placeholder="110080" oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)" class="w-full px-3 py-2 rounded-xl bg-cocoa border border-amberGlow/20 text-xs text-creamText focus:outline-none focus:border-amberGlow" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-amber-200/75 mb-1">Google Maps link (optional)</label>
+                <input id="loc-link" type="url" placeholder="https://maps.app.goo.gl/..." class="w-full px-3 py-2 rounded-xl bg-cocoa border border-amberGlow/20 text-xs text-creamText placeholder-amber-200/40 focus:outline-none focus:border-amberGlow" />
+                <p class="text-[10px] text-amber-200/55 mt-1">Google Maps kholo, apni jagah par long-press karo, Share dabao aur link yahan paste karo. Rider ko ghar dhundhna aasaan hoga.</p>
+              </div>
+              <button onclick="applyPincode()" class="w-full py-2 rounded-xl bg-amberGlow text-obsidian font-bold text-xs hover:brightness-110 transition">Confirm Pincode</button>
+            </div>
             <div id="loc-box" class="mt-2 text-[11px] rounded-xl px-3 py-2 bg-cocoa/80 text-amber-100/70 border border-amberGlow/10">Location not shared yet.</div>
           </div>
 
@@ -462,27 +478,44 @@
           <div id="bill-box" class="rounded-2xl bg-cocoa/80 border border-amberGlow/15 p-3.5 space-y-1.5 text-sm"></div>
 
           <div class="space-y-2.5 pt-1">
+            <!-- ===== UPI PAYMENT =====
+                 QR code: apna QR image repo ke images/ folder me "upi-qr.png" naam se daalo (CONFIG.UPI_QR_IMAGE).
+                 UPI ID: script ke shuru me CONFIG ke andar UPI_ID me likho. -->
+            <div id="qr-box" class="rounded-2xl bg-cocoa/80 border border-amberGlow/20 p-3 text-center">
+              <p class="text-[11px] text-amber-200/75 mb-2">Option 1: QR scan karke pay karein</p>
+              <img id="upi-qr" alt="UPI QR code" class="mx-auto w-40 h-40 rounded-xl bg-white object-contain" />
+              <p class="text-[11px] text-amber-100/70 mt-2">Exactly <strong id="qr-amount" class="text-amberGlow">₹0</strong> bhejein.</p>
+            </div>
+            <div id="upi-id-row" class="hidden flex items-center justify-center gap-2 text-[11px]">
+              <span class="text-amber-100/80">UPI ID: <strong id="upi-id-txt" class="text-creamText"></strong></span>
+              <button onclick="copyUpiId()" class="px-2 py-1 rounded-lg bg-cocoa border border-amberGlow/30 text-amberGlow font-bold">Copy</button>
+            </div>
+            <p class="text-[11px] text-amber-200/75 text-center">Option 2: UPI app se seedha pay karein</p>
             <button id="pay-btn" onclick="payUPI()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-amberGlow to-amber-500 text-obsidian font-extrabold text-sm shadow-amber-glow hover:brightness-110 active:scale-[0.99] transition">
-              Pay via UPI
+              Pay via UPI App
             </button>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="payUPI('phonepe')" class="py-2 rounded-xl bg-cocoa border border-amberGlow/25 text-[11px] font-bold text-amber-100 hover:border-amberGlow/60 transition">PhonePe</button>
+              <button onclick="payUPI('gpay')" class="py-2 rounded-xl bg-cocoa border border-amberGlow/25 text-[11px] font-bold text-amber-100 hover:border-amberGlow/60 transition">Google Pay</button>
+              <button onclick="payUPI('paytm')" class="py-2 rounded-xl bg-cocoa border border-amberGlow/25 text-[11px] font-bold text-amber-100 hover:border-amberGlow/60 transition">Paytm</button>
+            </div>
             <p id="pay-hint" class="hidden text-[11px] text-amber-100/80 bg-amberGlow/10 border border-amberGlow/25 rounded-xl px-3 py-2">
               Payment ke baad yahan wapas aayein, UTR ke last 4 digits daalein aur order WhatsApp par bhejein.
             </p>
             <p class="text-[11px] text-amber-200/55">UPI app sirf mobile par khulta hai. Computer par ho to apne phone se same amount pay karein.</p>
             <div>
-              <label class="block text-[11px] text-amber-200/75 mb-1">UTR last 4 digits</label>
+              <label class="block text-[11px] text-amber-200/75 mb-1">UTR last 4 digits * (payment ke baad)</label>
               <input id="utr-input" type="text" inputmode="numeric" maxlength="4" placeholder="1234" class="w-full px-3 py-2 rounded-xl bg-cocoa border border-amberGlow/20 text-xs text-creamText focus:outline-none focus:border-amberGlow" />
             </div>
-            <label class="flex items-start gap-2 text-[11px] text-amber-100/80 cursor-pointer">
-              <input id="shot-check" type="checkbox" class="mt-0.5 accent-amber-400" />
-              <span>Main payment ka screenshot WhatsApp par bhej dunga</span>
-            </label>
+            <p class="text-[11px] text-amber-100/85 bg-coralNeon/10 border border-coralNeon/30 rounded-xl px-3 py-2">
+              Order tabhi confirm hoga jab aap payment karke UTR ke last 4 digits daaloge. Bina payment ke order confirm nahi hoga.
+            </p>
           </div>
 
           <div id="form-err" class="hidden rounded-xl bg-coralNeon/10 border border-coralNeon/40 text-coralNeon text-[11px] px-3 py-2.5"></div>
 
-          <button onclick="sendOrder()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-600 hover:brightness-110 active:scale-[0.99] text-white font-bold text-sm shadow-lg flex items-center justify-center gap-2 transition">
-            <span>💬 Send Order on WhatsApp</span>
+          <button id="send-btn" onclick="sendOrder()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-green-600 hover:brightness-110 active:scale-[0.99] text-white font-bold text-sm shadow-lg flex items-center justify-center gap-2 transition">
+            <span>💬 Confirm Order on WhatsApp</span>
           </button>
         </div>
       </div>
@@ -519,9 +552,23 @@
     // 0. SHOP CONFIG (yahin se sab kuch badlo)
     // ==========================================
     const CONFIG = {
-      WHATSAPP: "+916392152667",     // owner WhatsApp number
-      UPI_ID: "yourupiid@bank",      // TODO: apni asli UPI ID daalo
-      UPI_NAME: "Dudu and Bubu's Delights",
+      // ---------- WHATSAPP (orders aur feedback yahin aate hain) ----------
+      // Yahan apna WhatsApp number likho: country code 91 + 10 digit number.
+      // Example: "919876543210"  (bina space, bina dash)
+      WHATSAPP: "+916392152667",
+
+      // ---------- UPI PAYMENT ----------
+      // 1) UPI ID: apni asli UPI ID likho, jaise "dudububu@okicici" ya "9876543210@ybl".
+      //    PhonePe / GPay / Paytm app > Profile > UPI ID me milti hai.
+      //    "Pay via UPI App" button isi se customer ka UPI app kholta hai
+      //    (amount aur Order ID pehle se bhare hote hain).
+      UPI_ID: "paytm.s4m151p@pty",      // TODO: yahan apni UPI ID daalo
+      UPI_NAME: "Rishi Krish",
+      // 2) QR CODE: apne PhonePe / GPay / Paytm se QR download karo (PNG ya JPG),
+      //    use is naam se repo ke images/ folder me daalo: images/upi-qr.png
+      //    (alag naam rakhna ho to yahan path badlo). QR checkout me apne aap dikhega.
+      //    Agar file nahi hai to QR wala box chhup jaata hai.
+      UPI_QR_IMAGE: "images/upi-qr.png",
       SHOP_LAT: 28.4987,             // TODO: Google Maps se dukaan ka exact latitude
       SHOP_LNG: 77.2455,             // TODO: Google Maps se dukaan ka exact longitude
       MAX_KM: 6.5,                   // isse door ke orders block (customer ko nahi dikhta)
@@ -529,8 +576,17 @@
       FARE_MIN: 55,
       FARE_MAX: 125,
       ROAD_FACTOR: 1.3,              // seedhi doori x 1.3 = road doori ka andaaza
-      FRIED_EXTRA: 10,
-      PACKING_CHARGE: 10,            // har order par ek baar packaging (10 se 15 rakhna ho to yahan badlo)
+
+      // ---------- PINCODE DELIVERY (jab customer ka GPS na chale) ----------
+      // Jin pincodes par delivery karte ho unhe yahan likho:  "pincode": Porter fare (Rs)
+      // Jo pincode yahan nahi hai, us par delivery block ho jaati hai.
+      // Fare apne hisaab se Porter app me check karke daalo. Naya pincode aise add karo
+      // (comma lagana mat bhoolna).
+      DELIVERY_PINCODES: {
+        "110080": 70       // Sangam Vihar (example fare, apne hisaab se badlo)
+      },
+      FRIED_EXTRA: 5,
+      PACKING_CHARGE: 0,            // har order par ek baar packaging (10 se 15 rakhna ho to yahan badlo)
       MIN_ORDER: 99,                 // minimum food total (0 karne par band)
       ACCEPTING_ORDERS: true,        // false = orders pause (koi time customer ko nahi dikhta)
       GOOGLE_REVIEW_URL: "https://www.google.com/maps/search/?api=1&query=Dudu+%26+Bubu's+Delights+Munna+Chauk+Sangam+Vihar+New+Delhi"
@@ -544,74 +600,6 @@
     // Online prices from pricing sheet. soldOut: true karne par item band.
     // ==========================================
     const MENU_ITEMS = [
-      // ---------- COMBO PACKS (discounted) ----------
-      {
-        id: 'combo-veg',
-        name: 'Dudu Veg Combo',
-        category: 'Combo Packs',
-        badge: 'Combo Deal',
-        desc: 'Veg Momo (Half, steamed) + Spring Roll (2 pcs).',
-        variants: [{ label: 'Combo', price: 109, mrp: 118 }],
-        hasStyleOption: false,
-        img: 'images/Veg Momo.png',
-        emoji: '🥟'
-      },
-      {
-        id: 'combo-kurkure',
-        name: 'Kurkure Crunch Combo',
-        category: 'Combo Packs',
-        badge: 'Combo Deal',
-        desc: 'Kurkure Momo (Half) + Soya Laphing (1 plate).',
-        variants: [{ label: 'Combo', price: 199, mrp: 218 }],
-        hasStyleOption: false,
-        img: 'images/kurkure momo.png',
-        emoji: '🔥'
-      },
-      {
-        id: 'combo-chicken',
-        name: 'Chicken Crunch Combo',
-        category: 'Combo Packs',
-        badge: 'Combo Deal',
-        desc: 'Chicken Momo (Half, steamed) + Kurkure Spring Roll (2 pcs).',
-        variants: [{ label: 'Combo', price: 149, mrp: 168 }],
-        hasStyleOption: false,
-        img: 'images/chicken momo.png',
-        emoji: '🍗'
-      },
-      {
-        id: 'combo-laphing',
-        name: 'Laphing Duo Combo',
-        category: 'Combo Packs',
-        badge: 'Combo Deal',
-        desc: 'Soya Laphing + Wai Wai Laphing, one plate each.',
-        variants: [{ label: 'Combo', price: 199, mrp: 218 }],
-        hasStyleOption: false,
-        img: 'images/Soya laphing.png',
-        emoji: '🌶️'
-      },
-      {
-        id: 'combo-snack',
-        name: 'Bubu Snack Combo',
-        category: 'Combo Packs',
-        badge: 'Combo Deal',
-        desc: 'Spiral Potato + Spring Roll (4 pcs).',
-        variants: [{ label: 'Combo', price: 139, mrp: 158 }],
-        hasStyleOption: false,
-        img: 'images/spiral potato.png',
-        emoji: '🥔'
-      },
-      {
-        id: 'combo-feast',
-        name: 'Dudu & Bubu Feast',
-        category: 'Combo Packs',
-        badge: 'Best Value',
-        desc: 'Veg Momo (Full) + Chicken Momo (Full) + Spring Roll (4 pcs). Perfect for sharing.',
-        variants: [{ label: 'Combo', price: 319, mrp: 357 }],
-        hasStyleOption: false,
-        img: 'images/cheesy corn momo.png',
-        emoji: '🎁'
-      },
-
       // ---------- DUDU'S MOMOS ----------
       {
         id: 'veg-momo',
@@ -769,6 +757,88 @@
         hasStyleOption: false,
         img: 'images/soya wai wai laphing.png',
         emoji: '🔥'
+      },
+
+      // ---------- COMBO PACKS (discounted) - singles ke baad neeche dikhte hain ----------
+      // parts = combo ke andar ke items (har item ki apni photo + naam + quantity).
+      {
+        id: 'combo-veg',
+        name: 'Dudu Veg Combo',
+        category: 'Combo Packs',
+        badge: 'Combo Deal',
+        variants: [{ label: 'Combo', price: 109, mrp: 118 }],
+        hasStyleOption: false,
+        parts: [
+          { name: 'Veg Momo', qty: 'Half, Steamed', img: 'images/Veg Momo.png' },
+          { name: 'Spring Roll', qty: '2 Pcs', img: 'images/spring roll.png' }
+        ],
+        emoji: '🥟'
+      },
+      {
+        id: 'combo-kurkure',
+        name: 'Kurkure Crunch Combo',
+        category: 'Combo Packs',
+        badge: 'Combo Deal',
+        variants: [{ label: 'Combo', price: 199, mrp: 218 }],
+        hasStyleOption: false,
+        parts: [
+          { name: 'Kurkure Momo', qty: 'Half', img: 'images/kurkure momo.png' },
+          { name: 'Soya Laphing', qty: '1 Plate', img: 'images/Soya laphing.png' }
+        ],
+        emoji: '🔥'
+      },
+      {
+        id: 'combo-chicken',
+        name: 'Chicken Crunch Combo',
+        category: 'Combo Packs',
+        badge: 'Combo Deal',
+        variants: [{ label: 'Combo', price: 149, mrp: 168 }],
+        hasStyleOption: false,
+        parts: [
+          { name: 'Chicken Momo', qty: 'Half, Steamed', img: 'images/chicken momo.png' },
+          { name: 'Kurkure Spring Roll', qty: '2 Pcs', img: 'images/Kurure Spring roll.png' }
+        ],
+        emoji: '🍗'
+      },
+      {
+        id: 'combo-laphing',
+        name: 'Laphing Duo Combo',
+        category: 'Combo Packs',
+        badge: 'Combo Deal',
+        variants: [{ label: 'Combo', price: 199, mrp: 218 }],
+        hasStyleOption: false,
+        parts: [
+          { name: 'Soya Laphing', qty: '1 Plate', img: 'images/Soya laphing.png' },
+          { name: 'Wai Wai Laphing', qty: '1 Plate', img: 'images/wai wai laphing.png' }
+        ],
+        emoji: '🌶️'
+      },
+      {
+        id: 'combo-snack',
+        name: 'Bubu Snack Combo',
+        category: 'Combo Packs',
+        badge: 'Combo Deal',
+        variants: [{ label: 'Combo', price: 139, mrp: 158 }],
+        hasStyleOption: false,
+        parts: [
+          { name: 'Spiral Potato', qty: '1 Pc', img: 'images/spiral potato.png' },
+          { name: 'Spring Roll', qty: '4 Pcs', img: 'images/spring roll.png' }
+        ],
+        emoji: '🥔'
+      },
+      {
+        id: 'combo-feast',
+        name: 'Dudu & Bubu Feast',
+        category: 'Combo Packs',
+        badge: 'Best Value',
+        variants: [{ label: 'Combo', price: 319, mrp: 357 }],
+        hasStyleOption: false,
+        parts: [
+          { name: 'Veg Momo', qty: 'Full, Steamed', img: 'images/Veg Momo.png' },
+          { name: 'Chicken Momo', qty: 'Full, Steamed', img: 'images/chicken momo.png' },
+          { name: 'Spring Roll', qty: '4 Pcs', img: 'images/spring roll.png' }
+        ],
+        emoji: '🎁'
       }
     ];
 
@@ -822,6 +892,31 @@
       return v.price + (item.hasStyleOption && sel.style === 'Fried' ? CONFIG.FRIED_EXTRA : 0);
     }
 
+    function imageHTML(item) {
+      if (item.parts) {
+        return `<div class="w-full h-full grid gap-0.5 group-hover:scale-105 transition-transform duration-500" style="grid-template-columns: repeat(${item.parts.length}, 1fr)">` +
+          item.parts.map(p => `<img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.onerror=null; this.src='https://placehold.co/300x450/241914/ffb703?text=${encodeURIComponent(p.name)}';" class="w-full h-full object-cover" />`).join('') +
+          `</div>`;
+      }
+      return `<img src="${item.img}" alt="${item.name}" loading="lazy" onerror="this.onerror=null; this.src='https://placehold.co/600x450/241914/ffb703?text=${encodeURIComponent(item.emoji + ' ' + item.name)}';" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />`;
+    }
+
+    function includesHTML(item, v) {
+      if (!item.parts) return '';
+      return `<div class="mt-2.5 rounded-2xl bg-obsidian/60 border border-amberGlow/20 p-2.5">
+        <p class="text-[10px] font-bold uppercase tracking-wider text-amberGlow mb-1.5">Is combo me milega</p>
+        <ul class="space-y-1.5">
+          ${item.parts.map(p => `
+            <li class="flex items-center gap-2.5">
+              <img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.onerror=null; this.style.visibility='hidden';" class="w-9 h-9 rounded-lg object-cover border border-amberGlow/30 flex-shrink-0" />
+              <span class="text-xs font-semibold text-creamText">${p.name}</span>
+              <span class="ml-auto text-[11px] text-amberGlow/90 whitespace-nowrap">${p.qty}</span>
+            </li>`).join('')}
+        </ul>
+        <p class="text-[11px] text-emerald-400 font-semibold mt-2">Alag-alag lene par ₹${v.mrp}, combo me sirf ₹${v.price}</p>
+      </div>`;
+    }
+
     function renderMenu() {
       const grid = $('menu-grid');
       const emptyState = $('empty-state');
@@ -833,7 +928,8 @@
           !q ||
           item.name.toLowerCase().includes(q) ||
           item.category.toLowerCase().includes(q) ||
-          item.desc.toLowerCase().includes(q);
+          (item.desc || '').toLowerCase().includes(q) ||
+          (item.parts || []).some(p => p.name.toLowerCase().includes(q));
         return matchesCat && matchesSearch;
       });
 
@@ -905,13 +1001,7 @@
           <div class="card-3d-wrapper">
             <article class="card-3d rounded-3xl overflow-hidden flex flex-col h-full group ${item.soldOut ? 'opacity-70' : ''}" onmousemove="handleCardTilt(event, this)" onmouseleave="resetCardTilt(this)">
               <div class="relative h-48 sm:h-52 overflow-hidden bg-cocoa">
-                <img
-                  src="${item.img}"
-                  alt="${item.name}"
-                  loading="lazy"
-                  onerror="this.onerror=null; this.src='https://placehold.co/600x450/241914/ffb703?text=${encodeURIComponent(item.emoji + ' ' + item.name)}';"
-                  class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                />
+                ${imageHTML(item)}
                 <div class="absolute inset-0 bg-gradient-to-t from-espresso via-transparent to-black/30"></div>
 
                 <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
@@ -934,9 +1024,7 @@
                   <h3 class="font-display font-bold text-lg text-creamText group-hover:text-amberGlow transition">
                     ${item.name}
                   </h3>
-                  <p class="text-xs text-amber-100/70 mt-1 leading-relaxed">
-                    ${item.desc}
-                  </p>
+                  ${item.parts ? includesHTML(item, currentVariant) : `<p class="text-xs text-amber-100/70 mt-1 leading-relaxed">${item.desc}</p>`}
                   ${item.portion ? `<p class="text-[11px] text-amber-200/55 mt-1">${item.portion}</p>` : ''}
                 </div>
 
@@ -1132,7 +1220,8 @@
     function getLocation() {
       const box = $('loc-box');
       if (!navigator.geolocation) {
-        showToast('Is browser mein location support nahi hai.', '⚠️');
+        showToast('Is browser mein location support nahi hai. Pincode se daalein.', '⚠️');
+        toggleManualLoc(true);
         return;
       }
       box.className = 'mt-2 text-[11px] rounded-xl px-3 py-2 bg-cocoa/80 text-amber-100/70 border border-amberGlow/10';
@@ -1150,8 +1239,9 @@
         updateBill();
         box.className = 'mt-2 text-[11px] rounded-xl px-3 py-2 bg-coralNeon/10 text-coralNeon border border-coralNeon/40';
         box.textContent = err.code === 1
-          ? 'Location permission band hai. Browser settings mein is site ke liye location allow karke dobara try karein.'
-          : 'Location nahi mil paayi. GPS on karke dobara try karein.';
+          ? 'Location permission band hai. Browser settings mein allow karke dobara try karein, ya neeche pincode se location daalein.'
+          : 'Location nahi mil paayi. GPS on karke dobara try karein, ya neeche pincode se location daalein.';
+        toggleManualLoc(true);
       }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
     }
 
@@ -1165,9 +1255,55 @@
       if (userLoc.blocked) {
         box.className = 'mt-2 text-[11px] rounded-xl px-3 py-2 bg-coralNeon/10 text-coralNeon border border-coralNeon/40';
         box.textContent = 'Sorry, abhi aapke location par delivery available nahi hai.';
+      } else if (userLoc.mode === 'pin') {
+        box.className = 'mt-2 text-[11px] rounded-xl px-3 py-2 bg-emerald-500/10 text-emerald-300 border border-emerald-500/30';
+        box.textContent = `Pincode ${userLoc.pin} confirm. Porter delivery fare ₹${userLoc.fare}. Address me landmark zaroor likhein.`;
       } else {
         box.className = 'mt-2 text-[11px] rounded-xl px-3 py-2 bg-emerald-500/10 text-emerald-300 border border-emerald-500/30';
         box.textContent = `Location saved (accuracy ${userLoc.acc} m). Porter delivery fare ₹${userLoc.fare}.`;
+      }
+    }
+
+    function toggleManualLoc(forceOpen) {
+      const m = $('manual-loc');
+      if (forceOpen === true) m.classList.remove('hidden');
+      else m.classList.toggle('hidden');
+    }
+
+    function applyPincode() {
+      const pin = $('loc-pin').value.trim();
+      if (!/^\d{6}$/.test(pin)) { showToast('6 digit ka sahi pincode daalein.', '⚠️'); return; }
+      const fare = CONFIG.DELIVERY_PINCODES[pin];
+      userLoc = fare === undefined
+        ? { mode: 'pin', pin, blocked: true, fare: null }
+        : { mode: 'pin', pin, blocked: false, fare: Number(fare) };
+      renderLocBox();
+      updateBill();
+    }
+
+    function copyUpiId() {
+      const id = CONFIG.UPI_ID;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(id).then(() => showToast('UPI ID copied!', '🔗'), () => showToast(id, '💳'));
+      } else {
+        const t = document.createElement('input');
+        t.value = id; document.body.appendChild(t); t.select();
+        document.execCommand('copy'); document.body.removeChild(t);
+        showToast('UPI ID copied!', '🔗');
+      }
+    }
+
+    function initPayment() {
+      const img = $('upi-qr');
+      if (CONFIG.UPI_QR_IMAGE) {
+        img.onerror = () => $('qr-box').classList.add('hidden');
+        img.src = encodeURI(CONFIG.UPI_QR_IMAGE);
+      } else {
+        $('qr-box').classList.add('hidden');
+      }
+      if (!/yourupiid/i.test(CONFIG.UPI_ID)) {
+        $('upi-id-txt').textContent = CONFIG.UPI_ID;
+        $('upi-id-row').classList.remove('hidden');
       }
     }
 
@@ -1203,7 +1339,8 @@
           <span class="font-semibold text-creamText">Grand Total</span>
           <span class="font-display text-xl font-extrabold text-amberGlow">₹${t.total}</span>
         </div>`;
-      $('pay-btn').textContent = t.fare !== null ? `Pay ₹${t.total} via UPI` : 'Pay via UPI';
+      $('pay-btn').textContent = t.fare !== null ? `Pay ₹${t.total} via UPI App` : 'Pay via UPI App';
+      $('qr-amount').textContent = '₹' + t.total;
     }
 
     // ==========================================
@@ -1217,12 +1354,13 @@
       if ($('cust-name').value.trim().length < 2) e.push('Apna naam likhein.');
       if (!/^[6-9]\d{9}$/.test($('cust-phone').value.trim())) e.push('Sahi 10-digit mobile number daalein.');
       if ($('cust-addr').value.trim().length < 10) e.push('Poora address likhein.');
-      if (!userLoc) e.push('Live location share karein.');
+      if (!userLoc) e.push('Live location share karein ya pincode confirm karein.');
+      else if (userLoc.mode === 'pin' && $('loc-pin').value.trim() !== userLoc.pin) e.push('Pincode badla hai, dobara Confirm Pincode dabayein.');
       else if (userLoc.blocked) e.push('Aapke location par delivery available nahi hai.');
       if (!spiceLevel) e.push('Spice level chunein.');
       if (!$('order-note').value.trim()) e.push('Cooking note likhein (kuch nahi to None).');
-      if (needPayProof && !(/^\d{4}$/.test($('utr-input').value.trim()) || $('shot-check').checked)) {
-        e.push('UPI se pay karke UTR ke last 4 digits daalein ya screenshot wala option tick karein.');
+      if (needPayProof && !/^\d{4}$/.test($('utr-input').value.trim())) {
+        e.push('Order confirm karne ke liye pehle UPI se payment karein, phir UTR ke last 4 digits daalein.');
       }
       return e;
     }
@@ -1235,7 +1373,10 @@
       box.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
-    function payUPI() {
+    // App-specific links (iPhone par generic upi:// ka chooser nahi aata, isliye)
+    const UPI_SCHEMES = { phonepe: 'phonepe://pay', gpay: 'tez://upi/pay', paytm: 'paytmmp://pay' };
+
+    function payUPI(app) {
       const errs = getFormErrors(false);
       showFormErrors(errs);
       if (errs.length) return;
@@ -1245,7 +1386,7 @@
       }
       const t = totals();
       const tn = (ensureOrderId() + '_' + $('cust-name').value.trim()).replace(/\s+/g, '_').slice(0, 60);
-      const url = 'upi://pay?pa=' + encodeURIComponent(CONFIG.UPI_ID) +
+      const url = (UPI_SCHEMES[app] || 'upi://pay') + '?pa=' + encodeURIComponent(CONFIG.UPI_ID) +
                   '&pn=' + encodeURIComponent(CONFIG.UPI_NAME) +
                   '&am=' + t.total.toFixed(2) +
                   '&cu=INR&tn=' + encodeURIComponent(tn);
@@ -1261,6 +1402,10 @@
       const t = totals();
       const id = ensureOrderId();
       const utr = $('utr-input').value.trim();
+      const mapsLink = $('loc-link').value.trim();
+      const locationLines = userLoc.mode === 'pin'
+        ? `📍 *Pincode:* ${userLoc.pin} (GPS not shared)` + (mapsLink ? `\n🗺️ *Maps link:* ${mapsLink}` : '')
+        : `📍 *Live Location:* https://maps.google.com/?q=${userLoc.lat},${userLoc.lng}\n📏 *Distance (approx):* ${userLoc.d.toFixed(1)} km`;
 
       const itemLines = cart.map((item, i) => {
         const meta = `${item.variantLabel}${item.style ? `, ${item.style}` : ''}`;
@@ -1273,8 +1418,7 @@
 👤 *Name:* ${$('cust-name').value.trim()}
 📞 *Mobile:* ${$('cust-phone').value.trim()}
 🏠 *Address:* ${$('cust-addr').value.trim()}
-📍 *Live Location:* https://maps.google.com/?q=${userLoc.lat},${userLoc.lng}
-📏 *Distance (approx):* ${userLoc.d.toFixed(1)} km
+${locationLines}
 🌶️ *Spice:* ${spiceLevel}
 📝 *Cooking Note:* ${$('order-note').value.trim()}
 --------------------------------
@@ -1287,11 +1431,11 @@ Porter delivery: ₹${t.fare}
 💰 *GRAND TOTAL: ₹${t.total}*
 --------------------------------
 💳 *Payment:* UPI to ${CONFIG.UPI_ID}
-UTR last 4: ${utr || 'not entered'}
-Screenshot: ${$('shot-check').checked ? 'will be sent on WhatsApp' : 'not promised'}`;
+UTR last 4: ${utr}
+(Owner: bank/UPI app me ₹${t.total} aur UTR check karke hi order confirm karein)`;
 
       if (openWhatsApp(message)) {
-        showToast('WhatsApp khul gaya. Wahan Send dabayein.', '💬');
+        showToast('WhatsApp khul gaya. Wahan Send dabayein. Payment verify hote hi order confirm hoga.', '💬');
       }
     }
 
@@ -1360,8 +1504,13 @@ Screenshot: ${$('shot-check').checked ? 'will be sent on WhatsApp' : 'not promis
     $('cust-phone').addEventListener('input', e => {
       e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
     });
+    function updateSendBtn() {
+      const ok = /^\d{4}$/.test($('utr-input').value.trim());
+      $('send-btn').classList.toggle('opacity-50', !ok);
+    }
     $('utr-input').addEventListener('input', e => {
       e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4);
+      updateSendBtn();
     });
 
     function resetFilters() {
@@ -1463,6 +1612,8 @@ Screenshot: ${$('shot-check').checked ? 'will be sent on WhatsApp' : 'not promis
       syncCartUI();
       renderReviews();
       renderRatingChips();
+      initPayment();
+      updateSendBtn();
     });
   </script>
 </body>
