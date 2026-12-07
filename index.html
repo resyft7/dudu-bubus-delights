@@ -342,7 +342,7 @@
         <h3 class="font-display text-lg font-bold">Hot & Fresh, Made at Home</h3>
         <ul class="text-xs sm:text-sm text-amber-100/80 space-y-2 pt-1">
           <li class="flex items-center gap-2"><span class="text-amberGlow">✔</span> Online Orders Only</li>
-          <li class="flex items-center gap-2"><span class="text-amberGlow">✔</span> Home Delivery by Porter</li>
+          <li class="flex items-center gap-2"><span class="text-amberGlow">✔</span> Home Delivery</li>
           <li class="flex items-center gap-2"><span class="text-amberGlow">✔</span> Steamed, Fried & Kurkure Styles</li>
           <li class="flex items-center gap-2"><span class="text-amberGlow">✔</span> UPI (GPay/PhonePe/Paytm)</li>
         </ul>
@@ -419,7 +419,7 @@
 
         <div id="cart-checkout-footer" class="p-4 sm:p-5 pt-1 space-y-3 bg-obsidian/60 border-t border-amberGlow/20">
           <p class="text-[11px] text-amber-200/70 leading-relaxed pt-3">
-            Delivery by Porter. Delivery fare location share karne ya pincode daalne ke baad add hota hai.
+            Delivery fare location share karne ya pincode daalne ke baad add hota hai.
           </p>
 
           <div class="grid grid-cols-2 gap-2.5">
@@ -1254,13 +1254,13 @@
       }
       if (userLoc.blocked) {
         box.className = 'mt-2 text-[11px] rounded-xl px-3 py-2 bg-coralNeon/10 text-coralNeon border border-coralNeon/40';
-        box.textContent = 'Sorry, abhi aapke location par delivery available nahi hai.';
+        box.textContent = 'Sorry, abhi aapke location par Delivery available nahi hai.';
       } else if (userLoc.mode === 'pin') {
         box.className = 'mt-2 text-[11px] rounded-xl px-3 py-2 bg-emerald-500/10 text-emerald-300 border border-emerald-500/30';
-        box.textContent = `Pincode ${userLoc.pin} confirm. Porter delivery fare ₹${userLoc.fare}. Address me landmark zaroor likhein.`;
+        box.textContent = `Pincode ${userLoc.pin} confirm. Delivery fare ₹${userLoc.fare}. Address me landmark zaroor likhein.`;
       } else {
         box.className = 'mt-2 text-[11px] rounded-xl px-3 py-2 bg-emerald-500/10 text-emerald-300 border border-emerald-500/30';
-        box.textContent = `Location saved (accuracy ${userLoc.acc} m). Porter delivery fare ₹${userLoc.fare}.`;
+        box.textContent = `Location saved (accuracy ${userLoc.acc} m). delivery fare ₹${userLoc.fare}.`;
       }
     }
 
@@ -1334,7 +1334,7 @@
       $('bill-box').innerHTML = `
         <div class="flex justify-between text-amber-100/85"><span>Food total</span><span>₹${t.food}</span></div>
         <div class="flex justify-between text-amber-100/85"><span>Packaging</span><span>₹${t.pack}</span></div>
-        <div class="flex justify-between text-amber-100/85"><span>Porter delivery</span><span>${t.fare !== null ? '₹' + t.fare : 'After location'}</span></div>
+        <div class="flex justify-between text-amber-100/85"><span>Delivery</span><span>${t.fare !== null ? '₹' + t.fare : 'After location'}</span></div>
         <div class="flex justify-between items-center pt-2 mt-1 border-t border-dashed border-amberGlow/25">
           <span class="font-semibold text-creamText">Grand Total</span>
           <span class="font-display text-xl font-extrabold text-amberGlow">₹${t.total}</span>
@@ -1356,7 +1356,7 @@
       if ($('cust-addr').value.trim().length < 10) e.push('Poora address likhein.');
       if (!userLoc) e.push('Live location share karein ya pincode confirm karein.');
       else if (userLoc.mode === 'pin' && $('loc-pin').value.trim() !== userLoc.pin) e.push('Pincode badla hai, dobara Confirm Pincode dabayein.');
-      else if (userLoc.blocked) e.push('Aapke location par delivery available nahi hai.');
+      else if (userLoc.blocked) e.push('Aapke location par Delivery available nahi hai.');
       if (!spiceLevel) e.push('Spice level chunein.');
       if (!$('order-note').value.trim()) e.push('Cooking note likhein (kuch nahi to None).');
       if (needPayProof && !/^\d{4}$/.test($('utr-input').value.trim())) {
@@ -1427,7 +1427,7 @@ ${itemLines}
 --------------------------------
 Food total: ₹${t.food}
 Packaging: ₹${t.pack}
-Porter delivery: ₹${t.fare}
+Delivery: ₹${t.fare}
 💰 *GRAND TOTAL: ₹${t.total}*
 --------------------------------
 💳 *Payment:* UPI to ${CONFIG.UPI_ID}
